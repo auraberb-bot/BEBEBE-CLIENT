@@ -1,0 +1,37 @@
+name: Build BebebeClient
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Instalar Gradle 2.14.1
+        run: |
+          wget https://services.gradle.org/distributions/gradle-2.14.1-bin.zip
+          unzip gradle-2.14.1-bin.zip
+
+      - name: Compilar mod
+        working-directory: ./bebebe-client
+        run: |
+          ../gradle-2.14.1/bin/gradle --no-daemon setupDecompWorkspace build
+
+      - name: Salvar JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: BebebeClient-JAR
+          path: bebebe-client/build/libs/*.jar
+          
